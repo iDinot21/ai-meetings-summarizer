@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Meetings Summarizer</title>
+    <link rel="stylesheet" href="./styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar & Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+    
+    <aside id="appSidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-user-card" id="sidebarUserCard">
+                <!-- User info populated via JS -->
+            </div>
+        </div>
+        <nav class="sidebar-nav" id="sidebarNav">
+            <!-- Menu items populated via JS -->
+        </nav>
+    </aside>
+
+    <!-- SECCIÓN 1: ENCABEZADO -->
+    <header class="header">
+        <div class="header-container">
+            <div class="header-left" style="display: flex; align-items: center; gap: 3rem;">
+                <button id="sidebarToggleBtn" class="btn-icon sidebar-toggle" title="Toggle Menu" style="background: transparent; border: none; color: white; cursor: pointer;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <div class="logo-section">
+                    <div class="app-info">
+                        <h1>Online Meetings Summarizer</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- SECCIÓN PRINCIPAL: LAYOUT DE 3 COLUMNAS -->
+    <section class="main-workspace">
+        <div class="workspace-container">
+            <!-- COLUMNA IZQUIERDA: Upload y Preview -->
+            <div class="column-left">
+                <div class="upload-panel">
+                    <div class="panel-header">
+                        <h3>Upload or record your meeting</h3>
+                        <p>Summarize your meetings with AI</p>
+                    </div>
+                    
+                    <div class="upload-panel-content">
+                        <!-- Upload Box -->
+                        <div class="upload-box-new" id="uploadBox">
+                        <input type="file" id="fileInput" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.wma,.webm,.mp4,.avi,.mov,.mkv,.flv,.wmv,.mpeg,.mpg,.3gp,.m4v,.ts" hidden>
+                        <div class="upload-content-new">
+                            <p>Drag and drop an audio or video file here</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Botones de acción -->
+                    <div class="upload-buttons-wrapper">
+                        <button class="btn btn-record" id="recordBtn" title="Record Audio">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                <line x1="12" y1="19" x2="12" y2="23"/>
+                                <line x1="8" y1="23" x2="16" y2="23"/>
+                            </svg>
+                        </button>
+                        <button class="btn btn-primary" id="selectFileBtn">Select File...</button>
+                    </div>
+                    
+                    <!-- Audio cargado -->
+                    <div class="audio-preview hidden" id="audioPreview">
+                        <div class="preview-header">
+                            <h3>Audio File Ready to Process</h3>
+                            <button class="btn-close" id="removeAudioBtn" title="Remove audio file">&times;</button>
+                        </div>
+                        <div class="preview-container" id="previewContainer">
+                            <!-- El audio se mostrará dinámicamente aquí -->
+                        </div>
+                            
+                            <!-- Nombre editable de la grabación -->
+                            <div class="config-selector-item">
+                                <label for="recordingNameInput" class="config-label">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 20h9"></path>
+                                        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                                    </svg>
+                                    <span>Recording name:</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="recordingNameInput" 
+                                    class="form-input" 
+                                    placeholder="Enter a name for this recording"
+                                >
+                            </div>
+                        
+                        <!-- Selector de configuración (idioma, participantes y agente) -->
+                        <div class="config-selector-container">
+                            <div class="config-selector-item">
+                                <label for="languageSelect" class="config-label">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                                    </svg>
+                                    <span>Transcription Language:</span>
+                                </label>
+                                <select id="languageSelect" class="config-select">
+                                    <option value="en" selected>English</option>
+                                    <option value="es">Spanish</option>
+                                </select>
+                            </div>
+                            
+                            <div class="config-selector-item">
+                                <label for="teamSelect" class="config-label">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="9" cy="7" r="4"></circle>
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                    </svg>
+                                    <span>Team:</span>
+                                </label>
+                                <select id="teamSelect" class="config-select">
+                                    <option value="" selected>Personal Recording</option>
+                                </select>
+                            </div>
+                            
+                            <div class="config-selector-item">
+                                <label for="participantsInput" class="config-label">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="9" cy="7" r="4"></circle>
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                    </svg>
+                                    <span>Meeting Participants:</span>
+                                </label>
+                                <div class="participants-container">
+                                    <div id="participantsList" class="participants-list">
+                                        <!-- Los chips de participantes iran aqui -->
+                                    </div>
+                                    <div class="participants-input-wrapper">
+                                        <input 
+                                            type="text" 
+                                            id="participantsInput" 
+                                            class="participants-input"
+                                            placeholder="Type or click to select participants..."
+                                            autocomplete="off"
+                                        >
+                                        <button type="button" id="participantsDropdownBtn" class="participants-dropdown-btn" title="Show all team members">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <polyline points="6 9 12 15 18 9"></polyline>
+                                            </svg>
+                                        </button>
+                                        <div id="participantsSuggestions" class="participants-suggestions hidden">
+                                            <!-- Sugerencias de usuarios -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="config-selector-item">
+                                <label for="agentSelect" class="config-label">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                                        <path d="M2 17l10 5 10-5"></path>
+                                        <path d="M2 12l10 5 10-5"></path>
+                                    </svg>
+                                    <span>AI Agent:</span>
+                                </label>
+                                <select id="agentSelect" class="config-select">
+                                    <option value="" selected>Loading agents...</option>
+                                </select>
+                                <p class="agent-description" id="agentDescription">Select an agent to see details</p>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary btn-large btn-full-width" id="processBtn">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M10 3V17M10 17L15 12M10 17L5 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <span>Summarize</span>
+                        </button>
+                    </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA CENTRO: Summary y Transcripción -->
+            <div class="column-center">
+                <div class="summary-panel">
+                    <div class="panel-header">
+                        <h3>Summary & Transcription</h3>
+                        <p>AI-generated summary and full transcription</p>
+                    </div>
+                    
+                    <!-- Contenedor de resúmenes con pestañas -->
+                    <div class="summary-viewer" id="summaryViewer">
+                        <!-- Placeholder inicial -->
+                        <div class="summary-placeholder" id="summaryPlaceholder">
+                            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                                <line x1="10" y1="9" x2="8" y2="9"></line>
+                            </svg>
+                            <h3>Ready to summarize</h3>
+                            <p>Upload an audio file or start recording to generate insights.</p>
+                            <span class="placeholder-hint">Your summary will appear here</span>
+                        </div>
+
+                        <!-- Skeleton Loader (Oculto por defecto) -->
+                        <div id="loadingSkeleton" class="skeleton-loader" style="display: none;">
+                            <div class="skeleton-line title"></div>
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line short"></div>
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line short"></div>
+                            <div id="loadingStatusText" class="loading-status">Transcribing audio...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA: Chat -->
+            <div class="column-right">
+                <div class="chat-panel">
+                    <div class="chat-header">
+                        <h3>Chat with AI</h3>
+                        <p>Ask questions about your meeting</p>
+                    </div>
+                    
+                    <!-- Contenedor de mensajes del chat -->
+                    <div class="chat-messages-container" id="chatMessagesContainer">
+                        <!-- Los mensajes se agregarán dinámicamente aquí -->
+                    </div>
+                    
+                    <!-- Chat Footer (siempre visible pero deshabilitado inicialmente) -->
+                    <div class="chat-footer-container" id="chatFooterStatic">
+                        <div class="chat-input-container">
+                            <textarea 
+                                id="chatInput" 
+                                placeholder="Ask me anything about your meeting..."
+                                rows="2"
+                                disabled
+                            ></textarea>
+                            <button class="btn btn-primary chat-send-btn" id="sendChatBtn" disabled>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                    <path d="M22 2L11 13M22 2L15 22L11 13M22 2L2 8L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                <span>Send</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Online Meetings Summarizer. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Modal de Error -->
+    <div class="modal hidden" id="errorModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Error</h3>
+                <button class="btn-close" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="errorMessage">An error occurred</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="closeErrorBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Seleccion de Tipo de Grabacion -->
+    <div class="modal hidden" id="recordTypeModal">
+        <div class="modal-content modal-content-wide">
+            <div class="modal-header">
+                <h3>Select Recording Type</h3>
+                <button class="btn-close" id="closeRecordTypeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Aviso de privacidad -->
+                <div class="privacy-notice" id="privacyNotice">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                    <div>
+                        <strong>Privacy Notice:</strong>
+                        <span>Your browser will ask for permission before recording. You can stop recording at any time.</span>
+                    </div>
+                </div>
+                
+                <!-- Aviso de compatibilidad (se muestra solo si hay problemas) -->
+                <div class="compatibility-warning hidden" id="compatibilityWarning">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <div id="compatibilityMessage">
+                        <!-- Mensaje dinamico -->
+                    </div>
+                </div>
+                
+                <p style="margin-bottom: 1.5rem; color: #6b7280;">Choose what audio source you want to record:</p>
+                <div class="record-type-options">
+                    <button class="record-type-option" data-type="microphone" id="optionMicrophone">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" y1="19" x2="12" y2="23"/>
+                            <line x1="8" y1="23" x2="16" y2="23"/>
+                        </svg>
+                        <h4>Microphone Only</h4>
+                        <p>Record from your microphone</p>
+                    </button>
+                    <button class="record-type-option" data-type="system" id="optionSystem">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 18V5l12-2v13"></path>
+                            <circle cx="6" cy="18" r="3"></circle>
+                            <circle cx="18" cy="16" r="3"></circle>
+                        </svg>
+                        <h4>System Audio Only</h4>
+                        <p>Record what's playing on your computer (Teams, Zoom, etc.)</p>
+                        <span class="badge-info">Requires screen share</span>
+                    </button>
+                    <button class="record-type-option" data-type="both" id="optionBoth">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 13V11a8 8 0 0 1 16 0v2"/>
+                            <rect x="3" y="13" width="4" height="6" rx="2"/>
+                            <rect x="17" y="13" width="4" height="6" rx="2"/>
+                        </svg>
+                        <h4>Microphone + System</h4>
+                        <p>Record both sources simultaneously</p>
+                        <span class="badge-info">Requires screen share</span>
+                    </button>
+                </div>
+                
+                <!-- Instrucciones para system audio -->
+                <div class="system-audio-instructions" id="systemAudioInstructions">
+                    <h5>How to capture system audio:</h5>
+                    <ol>
+                        <li>Click "System Audio" or "Microphone + System"</li>
+                        <li>In the browser dialog, select the tab or window with your meeting</li>
+                        <li><strong>Important:</strong> Check the "Share audio" or "Share system audio" checkbox</li>
+                        <li>Click "Share" to start recording</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="./js/utils.js"></script>
+    <script src="./js/api.js"></script>
+    <script src="./js/recorder.js"></script>
+    <script src="./js/main.js"></script>
+</body>

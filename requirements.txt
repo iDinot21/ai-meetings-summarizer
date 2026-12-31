@@ -1,0 +1,49 @@
+# Servidor Flask
+Flask==3.0.0
+flask-cors==4.0.0
+Werkzeug==3.0.1
+gunicorn==22.0.0
+ 
+# Cliente oficial de Speechmatics API
+speechmatics-python>=1.9.0
+httpx==0.25.2
+ 
+# Logging y utilidades
+python-dotenv==1.0.0
+ 
+# OpenAI API (para agentes personalizados)
+openai>=1.0.0
+ 
+# Procesamiento de video (para extraer audio)
+moviepy==2.2.1
+ 
+# Procesamiento de archivos de audio
+soundfile==0.12.1
+numpy>=2.1.0,<3.0.0
+scipy>=1.14.0
+
+# Base de datos PostgreSQL (Supabase)
+psycopg2-binary>=2.9.10
+
+# Almacenamiento en S3
+boto3==1.35.34
+ 
+# Vector database
+pinecone>=4.0.0
+
+# Generación de documentos (Word, PDF, TXT)
+python-docx==1.1.0
+markdown==3.5.1
+xhtml2pdf>=0.2.11
+
+# Autenticacion JWT
+PyJWT==2.8.0
+
+# Seguridad
+bcrypt==4.1.2
+flask-limiter==3.5.0
+
+# Background Jobs (RQ + Redis)
+redis>=5.0.0
+rq>=1.16.0
+rq-dashboard>=0.7.0

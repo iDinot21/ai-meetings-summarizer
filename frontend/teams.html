@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teams - Online Meetings Summarizer</title>
+    <link rel="stylesheet" href="./styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar & Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+    
+    <aside id="appSidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-user-card" id="sidebarUserCard">
+                <!-- User info populated via JS -->
+            </div>
+        </div>
+        <nav class="sidebar-nav" id="sidebarNav">
+            <!-- Menu items populated via JS -->
+        </nav>
+    </aside>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-container">
+            <div class="header-left" style="display: flex; align-items: center; gap: 3rem;">
+                <button id="sidebarToggleBtn" class="btn-icon sidebar-toggle" title="Toggle Menu" style="background: transparent; border: none; color: white; cursor: pointer;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <div class="logo-section">
+                    <div class="app-info">
+                        <h1>Online Meetings Summarizer</h1>
+                        <p>Teams Management</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="agents-page-content">
+        <div class="agents-container">
+            <div class="agents-header">
+                <div class="agents-header-text">
+                    <h2>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 0.5rem;">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                        <span >Teams</span>
+                    </h2>
+                    <p >Manage teams and their members</p>
+                </div>
+                <div class="agents-header-actions" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button class="btn btn-secondary" id="toggleInactiveBtn">
+                        <span >Show Inactive</span>
+                    </button>
+                    <button class="btn btn-primary" id="createTeamBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span >Create Team</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading Placeholder -->
+            <div class="loading-placeholder" id="loadingPlaceholder" style="display: none;">
+                <div class="skeleton-loader">
+                    <div class="skeleton-line title"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line short"></div>
+                </div>
+            </div>
+            
+            <!-- Teams Table -->
+            <div class="agents-table-container" id="teamsTableContainer">
+                <!-- Table will be inserted here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Online Meetings Summarizer. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Modal para Crear/Editar Equipo -->
+    <div class="modal hidden" id="teamModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="teamModalTitle" >Create Team</h3>
+                <button class="btn-close" id="closeTeamModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="teamForm">
+                    <div class="form-group">
+                        <label for="teamName" class="form-label" >Team Name</label>
+                        <input 
+                            type="text" 
+                            id="teamName" 
+                            class="form-input" 
+                            placeholder="e.g., Development Team"
+                            required
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="teamDescription" class="form-label" >Description</label>
+                        <textarea 
+                            id="teamDescription" 
+                            class="form-textarea" 
+                            rows="3"
+                            placeholder="Brief team description"
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Supervisors</label>
+                        <div class="participants-container">
+                            <div id="supervisorsList" class="participants-list">
+                                <!-- Chips de supervisores seleccionados -->
+                            </div>
+                            <div class="participants-input-wrapper">
+                                <input 
+                                    type="text" 
+                                    id="supervisorSearch" 
+                                    class="participants-input"
+                                    placeholder="Type to search supervisors..."
+                                    autocomplete="off"
+                                >
+                                <div id="supervisorSuggestions" class="participants-suggestions hidden">
+                                    <!-- Sugerencias de supervisores -->
+                                </div>
+                            </div>
+                        </div>
+                        <small class="form-hint">Select at least one supervisor for this team</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Team Members</label>
+                        <div class="participants-container">
+                            <div id="teamMembersList" class="participants-list">
+                                <!-- Chips de miembros seleccionados -->
+                            </div>
+                            <div class="participants-input-wrapper">
+                                <input 
+                                    type="text" 
+                                    id="teamMembersSearch" 
+                                    class="participants-input"
+                                    placeholder="Type to search users..."
+                                    autocomplete="off"
+                                >
+                                <div id="teamMembersSuggestions" class="participants-suggestions hidden">
+                                    <!-- Sugerencias de usuarios -->
+                                </div>
+                            </div>
+                        </div>
+                        <small class="form-hint">Add users to this team (optional)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="teamParent" class="form-label" >Parent Team (Optional)</label>
+                        <select id="teamParent" class="form-select">
+                            <option value="" >None (Root team)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="teamStatusGroup">
+                        <label class="form-label" for="teamStatus" >Status</label>
+                        <select id="teamStatus" class="form-select">
+                            <option value="true" >Active</option>
+                            <option value="false" >Inactive</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelTeamBtn" >Cancel</button>
+                <button class="btn btn-primary" id="saveTeamBtn" >Save Team</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Miembros del Equipo -->
+    <div class="modal hidden" id="membersModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="membersModalTitle" >Team Members</h3>
+                <button class="btn-close" id="closeMembersModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                    <h4 id="membersTeamName" style="margin: 0; color: var(--text-color);"></h4>
+                    <button class="btn btn-primary btn-sm" id="addMemberBtn" style="display: none;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span >Add Member</span>
+                    </button>
+                </div>
+                <div id="membersTableContainer">
+                    <!-- Members table will be inserted here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="closeMembersBtn" >Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Agregar Miembro -->
+    <div class="modal hidden" id="addMemberModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 >Add Members to Team</h3>
+                <button class="btn-close" id="closeAddMemberModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addMemberForm">
+                    <div class="form-group">
+                        <div class="multiselect-header">
+                            <label class="form-label" >Select users</label>
+                            <div class="multiselect-counter" id="memberUserCounter">0 selected</div>
+                        </div>
+                        <div class="multiselect-search">
+                            <input 
+                                type="text" 
+                                id="memberUserSearch" 
+                                class="form-input" 
+                                placeholder="Search users..."
+                                placeholder="Search users..."
+                            >
+                            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                        </div>
+                        <div class="multiselect-container" id="memberUserContainer">
+                            <!-- Checkbox list will be inserted here -->
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelAddMemberBtn" >Cancel</button>
+                <button class="btn btn-primary" id="saveAddMemberBtn" >Save Team</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmación para Activar/Inactivar -->
+    <div class="modal hidden" id="teamStatusModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="teamStatusModalTitle" >Change Team Status</h3>
+                <button class="btn-close" id="closeTeamStatusModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="teamStatusModalMessage" >Do you want to activate this team?</p>
+                <p><strong id="teamStatusTargetName"></strong></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelTeamStatusBtn" >Cancel</button>
+                <button class="btn btn-danger" id="confirmTeamStatusBtn" >Activate</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Error -->
+    <div class="modal hidden" id="errorModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 >Error</h3>
+                <button class="btn-close" id="closeErrorModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="errorMessage" >An error occurred</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="closeErrorBtn" >Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="./js/utils.js"></script>
+    <script src="./js/api.js"></script>
+    <script src="./js/main.js"></script>
+    <script src="./js/teams.js"></script>
+</body>
+</html>
+
